@@ -18,6 +18,11 @@ class Body(BaseModel):
     length: Union[int, None] = 20
 
 
+# Pydantic model for Text
+class Text(BaseModel):
+    text: str
+
+
 @app.get('/')
 def root():
     html_path = join(static_path, "index.html")
@@ -35,3 +40,17 @@ def generate(body: Body):
     """
     string = base64.b64encode(os.urandom(64))[:body.length].decode('utf-8')
     return {'token': string}
+
+
+# FastAPI endpoint that accepts a POST request with a JSON body containing a single field called "text" and returns a checksum of the text
+@app.post('/checksum', response_model=Text)
+def checksum(body: Text):
+    """
+    Calculate a simple checksum of the input text by summing the ASCII values of its characters. Example POST request body:
+
+    {
+        "text": "example"
+    }
+    """
+    checksum_value = sum(ord(char) for char in body.text)
+    return {'text': str(checksum_value)}    
